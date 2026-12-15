@@ -73,6 +73,33 @@ class TestCircularTimer:
 
         assert timer.duration == 8000
 
+    @pytest.mark.parametrize("duration", [0, -1])
+    def test_should_clamp_duration_before_first_paint(
+        self, qt_application, duration: int
+    ) -> None:
+        timer = CircularTimer(duration=duration)
+        timer.resize(64, 64)
+
+        assert not timer.grab().isNull()
+        assert timer.duration == 1
+
+    @pytest.mark.parametrize("duration", [0, -1])
+    def test_should_clamp_duration_when_updated_after_progress(
+        self, qt_application, duration: int
+    ) -> None:
+        timer = CircularTimer(duration=1_200_000)
+        timer.resize(64, 64)
+        # Ten minutes at the new 1 ms duration would overflow Qt's arc angle.
+        timer.elapsed = 600_000
+        timer.duration = duration
+
+        painted = timer.grab().toImage()
+        assert timer.duration == 1
+        assert timer.elapsed == 600_000
+
+        timer.elapsed = timer.duration
+        assert painted == timer.grab().toImage()
+
     def test_should_update_elapsed_when_set_elapsed_is_called(
         self, qt_application
     ) -> None:

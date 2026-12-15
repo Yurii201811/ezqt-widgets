@@ -8,6 +8,9 @@ Utility widgets: animated circular timer, drag-and-drop list, option selector, t
 
 A `QWidget` that draws an animated arc representing elapsed time. The arc grows clockwise from the 12 o'clock position.
 
+The minimum `duration` is 1 ms. The constructor and property setter use this minimum for zero or negative values.
+Shortening a cycle below the current `elapsed` time draws a full ring without resetting the timer.
+
 **Signals:**
 
 | Signal           | Signature | Emitted when                                          |

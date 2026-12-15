@@ -32,6 +32,11 @@ from ...types import ColorType, WidgetParent
 # ///////////////////////////////////////////////////////////////
 
 
+def _normalize_duration(value: int) -> int:
+    """Keep the cycle length positive for the progress calculation."""
+    return max(1, int(value))
+
+
 def _parse_css_color(color_str: QColor | str) -> QColor:
     """Parse CSS color strings to QColor.
 
@@ -80,7 +85,7 @@ class CircularTimer(QWidget):
 
     Args:
         parent: Parent widget (default: None).
-        duration: Total animation duration in milliseconds (default: 5000).
+        duration: Cycle duration in milliseconds (minimum: 1, default: 5000).
         ring_color: Color of the progress arc (default: "#0078d4").
             Supports: hex (#ff0000), rgb(255,0,0), rgba(255,0,0,0.5), names (red).
         node_color: Color of the center (default: "#2d2d2d").
@@ -131,7 +136,7 @@ class CircularTimer(QWidget):
         self.setProperty("type", "CircularTimer")
 
         # Initialize properties
-        self._duration: int = duration
+        self._duration: int = _normalize_duration(duration)
         self._elapsed: int = 0
         self._running: bool = False
         self._ring_color: QColor = _parse_css_color(ring_color)
@@ -164,9 +169,9 @@ class CircularTimer(QWidget):
         """Set the total duration.
 
         Args:
-            value: The new duration in milliseconds.
+            value: The new duration in milliseconds, clamped to at least 1.
         """
-        self._duration = int(value)
+        self._duration = _normalize_duration(value)
         self.update()
 
     @property
@@ -411,7 +416,9 @@ class CircularTimer(QWidget):
                 Qt.PenCapStyle.RoundCap,
             )
         )
-        angle = int((self._elapsed / self._duration) * 360 * 16)
+        # Shortening a cycle can leave elapsed time far beyond its new duration.
+        elapsed = min(max(0, self._elapsed), self._duration)
+        angle = int((elapsed / self._duration) * 360 * 16)
         painter.drawArc(
             pen_width,
             pen_width,
