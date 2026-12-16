@@ -175,8 +175,9 @@ class MiscExampleWidget(QWidget):
         # Horizontal layout for timer and controls
         timer_control_layout = QHBoxLayout()
 
-        # Use stop() to stop the timer. A duration of 0 means a 1 ms cycle.
-        self.circular_timer = CircularTimer(duration=10000)
+        self.circular_timer = CircularTimer(
+            duration=10000
+        )  # 10 seconds (in milliseconds)
         timer_control_layout.addWidget(self.circular_timer)
 
         # Timer controls
